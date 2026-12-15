@@ -4,8 +4,18 @@ import { createClient } from "@supabase/supabase-js";
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+// Keep only "https://<project>.supabase.co", in case the URL was pasted
+// with an extra path such as /rest/v1/ (Supabase then rejects every request).
+function projectUrl(value) {
+  try {
+    return value ? new URL(value.trim()).origin : null;
+  } catch {
+    return null;
+  }
+}
+
+const url = projectUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
+const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
 // null when .env.local hasn't been filled in yet; pages show a setup notice.
 export const supabase = url && key ? createClient(url, key) : null;
