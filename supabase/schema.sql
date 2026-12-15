@@ -130,6 +130,19 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function public.handle_new_user();
 
+-- Accounts created before this script was run get profiles too.
+insert into public.profiles (id, first_name, last_name)
+select id,
+       coalesce(trim(raw_user_meta_data ->> 'first_name'), ''),
+       coalesce(trim(raw_user_meta_data ->> 'last_name'), '')
+from auth.users
+on conflict (id) do nothing;
+
+insert into public.profile_phones (user_id, phone)
+select id, coalesce(trim(raw_user_meta_data ->> 'phone'), '')
+from auth.users
+on conflict (user_id) do nothing;
+
 -- ─────────────────────────────────────────────────────────────
 -- Helper functions (security definer so policies don't loop)
 -- ─────────────────────────────────────────────────────────────
