@@ -1,0 +1,1016 @@
+/* Light theme (default). Dark theme is set by data-theme="dark" on <html>. */
+:root {
+  color-scheme: light;
+  --bg: #f4f5f7;
+  --card: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f0f2f5;
+  --text: #18202b;
+  --muted: #5f6b7a;
+  --border: #dde1e7;
+  --accent: #2563eb;
+  --accent-text: #ffffff;
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+  --success: #067647;
+  --success-soft: #ecfdf3;
+  --warn-bg: #fffaeb;
+  --warn-border: #fedf89;
+  --warn-text: #93370d;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.06);
+  --radius: 12px;
+  /* Team pages override these with the team's color. */
+  --team: var(--accent);
+  --team-text: var(--accent-text);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1217;
+  --card: #171d25;
+  --surface: #1f2731;
+  --surface-2: #232c37;
+  --text: #e6e9ee;
+  --muted: #98a2b3;
+  --border: #2e3946;
+  --accent: #3b82f6;
+  --danger: #f97066;
+  --danger-soft: #3a1d1b;
+  --success: #47cd89;
+  --success-soft: #0f2e1f;
+  --warn-bg: #3a2a0c;
+  --warn-border: #7a5413;
+  --warn-text: #fdd38a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.page {
+  flex: 1;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 6px;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 26px;
+}
+
+h2 {
+  font-size: 18px;
+}
+
+h3 {
+  font-size: 16px;
+}
+
+p {
+  margin: 0 0 10px;
+}
+
+a {
+  color: var(--accent);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 13px;
+}
+
+.center {
+  text-align: center;
+}
+
+.prewrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ── Layout ─────────────────────────────────────────── */
+
+.container {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+}
+
+.container.narrow {
+  max-width: 480px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stack-lg {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.button-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.page-head {
+  margin-bottom: 16px;
+}
+
+.section-title {
+  margin: 6px 0 -6px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+.card > h2 + .muted,
+.card > h1 + .muted {
+  margin-bottom: 14px;
+}
+
+.footer {
+  text-align: center;
+  padding: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── Buttons & inputs ──────────────────────────────── */
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+.button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--team);
+  outline-offset: 2px;
+}
+
+.primary {
+  background: var(--team);
+  color: var(--team-text);
+}
+
+.primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.secondary {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.secondary:hover:not(:disabled) {
+  border-color: var(--team);
+}
+
+.danger-button {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.small {
+  padding: 6px 11px;
+  font-size: 13px;
+}
+
+.big {
+  padding: 14px 26px;
+  font-size: 17px;
+}
+
+.align-start {
+  align-self: flex-start;
+}
+
+.link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.team-scope .link:not(.danger) {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--team);
+  text-underline-offset: 3px;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.link.danger {
+  color: var(--danger);
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+textarea {
+  resize: vertical;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field > span {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.inline-form {
+  display: flex;
+  gap: 10px;
+}
+
+.code-input {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.error {
+  color: var(--danger);
+  background: var(--danger-soft);
+  padding: 9px 12px;
+  border-radius: 8px;
+  margin: 0;
+}
+
+.success {
+  color: var(--success);
+  background: var(--success-soft);
+  padding: 9px 12px;
+  border-radius: 8px;
+  margin: 0;
+}
+
+.note {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-text);
+  padding: 12px 14px;
+  border-radius: 8px;
+}
+
+/* ── Nav bar ───────────────────────────────────────── */
+
+.nav {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.nav-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand {
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--text);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.brand-mark {
+  color: var(--accent);
+}
+
+.team-switcher select {
+  width: auto;
+  max-width: 200px;
+  padding: 6px 10px;
+}
+
+.nav-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-user {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-user:hover {
+  text-decoration: underline;
+}
+
+.theme-toggle {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+}
+
+/* ── Notification bell ─────────────────────────────── */
+
+.bell {
+  position: relative;
+}
+
+.bell-button {
+  position: relative;
+  padding: 7px 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.bell-button:hover {
+  border-color: var(--accent);
+}
+
+.bell-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: #e5484d;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bell-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(340px, calc(100vw - 24px));
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.bell-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.bell-empty {
+  padding: 18px 14px;
+  margin: 0;
+}
+
+.bell-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.bell-item {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  padding: 11px 14px;
+  border-radius: 0;
+  background: transparent;
+  font-weight: 400;
+  border-bottom: 1px solid var(--border);
+}
+
+.bell-item:hover {
+  background: var(--surface-2);
+}
+
+.bell-item.unread {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+/* ── Landing & My Teams ────────────────────────────── */
+
+.hero {
+  text-align: center;
+  padding: 48px 0 32px;
+}
+
+.hero h1 {
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.hero-sub {
+  max-width: 560px;
+  margin: 0 auto 22px;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.feature p {
+  margin: 0;
+}
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.team-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 110px;
+  padding: 18px;
+  border-radius: var(--radius);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  font-size: 17px;
+  transition: transform 0.1s;
+}
+
+.team-card:hover {
+  transform: translateY(-2px);
+}
+
+.team-card.pending {
+  background: var(--card);
+  color: var(--muted);
+  border: 2px dashed var(--border);
+  box-shadow: none;
+}
+
+.team-card-role {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.swatch {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.swatch.selected {
+  box-shadow: 0 0 0 3px var(--text);
+}
+
+.swatch.custom {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+}
+
+.swatch.custom input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* ── Login ─────────────────────────────────────────── */
+
+.auth-card h1 {
+  margin-bottom: 4px;
+}
+
+.switch {
+  margin: 16px 0 0;
+  text-align: center;
+}
+
+/* ── Team pages ────────────────────────────────────── */
+
+.team-banner {
+  background: var(--team);
+  color: var(--team-text);
+}
+
+.team-banner-inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 20px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.team-banner h1 {
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+
+.team-banner-sub {
+  opacity: 0.85;
+  font-size: 14px;
+}
+
+.banner-button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  opacity: 0.85;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.banner-button:hover {
+  opacity: 1;
+}
+
+.tabs {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 14px;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+}
+
+.tab {
+  padding: 10px 14px;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 600;
+  opacity: 0.8;
+  border-radius: 8px 8px 0 0;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab:hover {
+  opacity: 1;
+}
+
+.tab.active {
+  background: var(--bg);
+  color: var(--text);
+  opacity: 1;
+}
+
+.tab-count {
+  background: #e5484d;
+  color: #fff;
+  font-size: 11px;
+  border-radius: 9px;
+  padding: 1px 6px;
+}
+
+.team-main {
+  padding-top: 22px;
+}
+
+.pending-badge {
+  display: inline-block;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+  border: 1px solid var(--warn-border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.empty {
+  padding: 18px 0;
+}
+
+.item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.announcement {
+  border-left: 4px solid var(--team);
+}
+
+/* Chat */
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  height: calc(100vh - 290px);
+  min-height: 380px;
+}
+
+.chat-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.msg {
+  max-width: 75%;
+  align-self: flex-start;
+}
+
+.msg.mine {
+  align-self: flex-end;
+  text-align: right;
+}
+
+.msg-meta {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 13px;
+  margin: 10px 0 3px;
+}
+
+.msg.mine .msg-meta {
+  justify-content: flex-end;
+}
+
+.msg-body {
+  display: inline-block;
+  text-align: left;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.msg.mine .msg-body {
+  background: var(--team);
+  color: var(--team-text);
+}
+
+.chat-form {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.chat .error {
+  margin: 0 12px 12px;
+}
+
+/* Events */
+
+.event-date {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: 2px;
+}
+
+.event-location {
+  margin-bottom: 8px;
+}
+
+.rsvp-buttons {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0;
+  flex-wrap: wrap;
+}
+
+.rsvp {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.rsvp:hover {
+  border-color: var(--team);
+}
+
+.rsvp.selected {
+  background: var(--team);
+  color: var(--team-text);
+  border-color: var(--team);
+}
+
+.rsvp-lists {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.rsvp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.rsvp-list ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* Dues & roster lists */
+
+.dues-card {
+  text-align: center;
+}
+
+.dues-card .big {
+  margin: 10px 0 18px;
+}
+
+.my-dues {
+  border-radius: 10px;
+  padding: 14px;
+  background: var(--surface-2);
+}
+
+.my-dues p {
+  margin: 0 0 10px;
+}
+
+.my-dues p:last-child {
+  margin: 0;
+}
+
+.my-dues.status-paid {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.my-dues.status-pending {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.people {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.person {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--border);
+}
+
+.person:first-child {
+  border-top: none;
+}
+
+.person-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  min-width: 150px;
+}
+
+.pill {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  vertical-align: middle;
+}
+
+.pill.status-paid {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.pill.status-pending {
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.pill.role-creator,
+.pill.role-officer {
+  background: var(--team);
+  color: var(--team-text);
+}
+
+.join-code-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.join-code-card p {
+  margin: 0;
+}
+
+.join-code {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.join-code code {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 2px dashed var(--team);
+}
+
+/* ── Small screens ─────────────────────────────────── */
+
+@media (max-width: 720px) {
+  .two-col,
+  .features {
+    grid-template-columns: 1fr;
+  }
+  .rsvp-lists {
+    grid-template-columns: 1fr;
+  }
+  .row-2 {
+    grid-template-columns: 1fr;
+  }
+  .join-code-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .person {
+    grid-template-columns: 1fr auto;
+  }
+  .person-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    min-width: 0;
+  }
+  .nav-inner {
+    flex-wrap: wrap;
+  }
+  .hero h1 {
+    font-size: 30px;
+  }
+}

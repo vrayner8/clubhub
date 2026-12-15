@@ -1,0 +1,10 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+
+# Supabase keys live here; never commit them
+.env*.local
+
+# Local Claude Code preview settings
+.claude/
