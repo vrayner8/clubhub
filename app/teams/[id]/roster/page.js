@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTeam } from "../TeamContext";
-import ColorPicker from "../../../components/ColorPicker";
+import TeamColorsPicker from "../../../components/TeamColorsPicker";
 import StatPicker from "../../../components/StatPicker";
 import { supabase, teamsChanged } from "../../../lib/supabase";
 import { roleLabel } from "../../../lib/format";
@@ -215,7 +215,11 @@ function TeamSettings() {
   const router = useRouter();
   const { team, setTeam } = useTeam();
   const [name, setName] = useState(team.name);
-  const [color, setColor] = useState(team.color);
+  const [colors, setColors] = useState({
+    color: team.color,
+    color2: team.color2 || "",
+    color3: team.color3 || "",
+  });
   const [sport, setSport] = useState({
     sport: team.sport || "",
     statKeys: team.stat_keys || [],
@@ -240,7 +244,12 @@ function TeamSettings() {
     }
     const { data, error } = await supabase
       .from("teams")
-      .update({ name: name.trim(), color })
+      .update({
+        name: name.trim(),
+        color: colors.color,
+        color2: colors.color2 || null,
+        color3: colors.color3 || null,
+      })
       .eq("id", team.id)
       .select()
       .single();
@@ -271,10 +280,7 @@ function TeamSettings() {
           <span>Team name</span>
           <input required maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
         </label>
-        <div className="field">
-          <span>Team color</span>
-          <ColorPicker value={color} onChange={setColor} />
-        </div>
+        <TeamColorsPicker value={colors} onChange={setColors} name={name} />
         <StatPicker value={sport} onChange={setSport} />
         <p className="muted small">
           Removing a stat only hides it. Stats already entered are kept and

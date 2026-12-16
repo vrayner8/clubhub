@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { TeamContext } from "./TeamContext";
 import { fullName, supabase, teamsChanged, useRequireUser } from "../../lib/supabase";
-import { textOn } from "../../lib/format";
+import { teamVars } from "../../lib/format";
 
 export default function TeamLayout({ children }) {
   const { id } = useParams();
@@ -105,10 +105,7 @@ export default function TeamLayout({ children }) {
     );
   }
 
-  const teamStyle = {
-    "--team": team.color,
-    "--team-text": textOn(team.color),
-  };
+  const teamStyle = teamVars(team);
 
   if (state === "pending") {
     return (
@@ -164,6 +161,7 @@ export default function TeamLayout({ children }) {
               </button>
             )}
           </div>
+          <div className="banner-stripe" aria-hidden="true" />
           <nav className="tabs" aria-label="Team sections">
             {tabs.map(([href, label]) => (
               <Link

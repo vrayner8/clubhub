@@ -1,4 +1,5 @@
--- ClubHub update 2: event types, game scores and stats, team sport, jersey numbers.
+-- ClubHub update 2: event types, game scores and stats, team sport,
+-- jersey numbers and extra team colors.
 -- Run this once in Supabase: SQL Editor > New query > paste > Run.
 -- (Run it after schema.sql. On a brand-new project, run schema.sql first.)
 
@@ -41,7 +42,12 @@ $$;
 alter table public.teams
   add column sport text check (sport is null or char_length(sport) <= 40),
   add column stat_keys text[] not null default '{}'
-    check (cardinality(stat_keys) <= 40);
+    check (cardinality(stat_keys) <= 40),
+  -- Optional second and third team colors (the main one is "color").
+  add column color2 text check (color2 is null or color2 ~ '^#[0-9a-fA-F]{6}$'),
+  add column color3 text check (color3 is null or color3 ~ '^#[0-9a-fA-F]{6}$');
+
+grant update (color2, color3) on public.teams to authenticated;
 
 drop function public.create_team(text, text);
 
@@ -49,7 +55,9 @@ create function public.create_team(
   p_name text,
   p_color text,
   p_sport text default null,
-  p_stat_keys text[] default '{}'
+  p_stat_keys text[] default '{}',
+  p_color2 text default null,
+  p_color3 text default null
 )
 returns uuid
 language plpgsql security definer set search_path = public
@@ -68,9 +76,9 @@ begin
     exit when not exists (select 1 from teams where join_code = v_code);
   end loop;
 
-  insert into teams (name, color, join_code, creator_id, sport, stat_keys)
-  values (trim(p_name), coalesce(p_color, '#2563eb'), v_code, auth.uid(),
-          nullif(trim(p_sport), ''), coalesce(p_stat_keys, '{}'))
+  insert into teams (name, color, color2, color3, join_code, creator_id, sport, stat_keys)
+  values (trim(p_name), coalesce(p_color, '#2563eb'), nullif(p_color2, ''), nullif(p_color3, ''),
+          v_code, auth.uid(), nullif(trim(p_sport), ''), coalesce(p_stat_keys, '{}'))
   returning id into v_id;
 
   insert into team_members (team_id, user_id, role, status)

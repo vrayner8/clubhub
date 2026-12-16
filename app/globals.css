@@ -1406,3 +1406,124 @@ textarea {
     columns: 1;
   }
 }
+
+/* ── Multi-color team themes ───────────────────────── */
+/* --team (main), --team-2 (tab bar, badges), --team-3 (stripe).
+   Unset colors fall back to the main color, so one-color teams look the same. */
+
+.tabs {
+  max-width: none;
+  padding: 0 max(14px, calc((100% - 960px) / 2 + 14px));
+  background: var(--team-2);
+  color: var(--team-2-text);
+}
+
+.tabs .tab {
+  border-radius: 8px 8px 0 0;
+  margin-top: 6px;
+}
+
+.banner-stripe {
+  height: 6px;
+  background: var(--team-3);
+}
+
+.pill.role-creator,
+.pill.role-officer {
+  background: var(--team-2);
+  color: var(--team-2-text);
+}
+
+.announcement {
+  border-left-color: var(--team-2);
+}
+
+.team-card {
+  background: linear-gradient(
+    to top,
+    var(--team-3) 0 7px,
+    var(--team-2) 7px 16px,
+    var(--team) 16px
+  );
+  color: var(--team-text);
+  padding-bottom: 26px;
+}
+
+.team-card.pending {
+  background: var(--card);
+}
+
+.swatch.none {
+  background:
+    linear-gradient(
+      to top right,
+      transparent calc(50% - 1.5px),
+      #e5484d calc(50% - 1.5px) calc(50% + 1.5px),
+      transparent calc(50% + 1.5px)
+    ),
+    var(--surface);
+}
+
+.swatch.custom.selected {
+  box-shadow: 0 0 0 3px var(--text);
+}
+
+.team-colors .field small {
+  margin-top: -3px;
+}
+
+.banner-preview {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.banner-preview-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 14px 12px;
+  background: var(--team);
+  color: var(--team-text);
+  font-size: 17px;
+}
+
+.preview-button {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid currentColor;
+}
+
+.banner-preview .banner-stripe {
+  height: 5px;
+}
+
+.banner-preview-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px 0;
+  background: var(--team-2);
+  color: var(--team-2-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.banner-preview-tabs span:not(.pill) {
+  padding: 6px 10px;
+  border-radius: 6px 6px 0 0;
+  opacity: 0.85;
+}
+
+.banner-preview-tabs span.active {
+  background: var(--bg);
+  color: var(--text);
+  opacity: 1;
+}
+
+.banner-preview-tabs .pill {
+  margin: 0 0 6px auto;
+  border: 1px solid currentColor;
+}

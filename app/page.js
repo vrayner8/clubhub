@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import SetupNotice from "./components/SetupNotice";
-import ColorPicker from "./components/ColorPicker";
+import TeamColorsPicker from "./components/TeamColorsPicker";
 import StatPicker from "./components/StatPicker";
 import {
   isConfigured,
@@ -13,7 +13,7 @@ import {
   useMyTeams,
   useUser,
 } from "./lib/supabase";
-import { TEAM_COLORS, roleLabel, textOn } from "./lib/format";
+import { TEAM_COLORS, roleLabel, teamVars } from "./lib/format";
 
 export default function Home() {
   const { user, loading } = useUser();
@@ -87,7 +87,7 @@ function MyTeams({ user }) {
               key={t.id}
               href={`/teams/${t.id}`}
               className="team-card"
-              style={{ background: t.color, color: textOn(t.color) }}
+              style={teamVars(t)}
             >
               <strong>{t.name}</strong>
               <span className="team-card-role">{roleLabel(t.role)}</span>
@@ -117,7 +117,7 @@ function MyTeams({ user }) {
 function CreateTeam() {
   const router = useRouter();
   const [name, setName] = useState("");
-  const [color, setColor] = useState(TEAM_COLORS[0]);
+  const [colors, setColors] = useState({ color: TEAM_COLORS[0], color2: "", color3: "" });
   const [sport, setSport] = useState({ sport: "", statKeys: [] });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -129,7 +129,9 @@ function CreateTeam() {
     setError("");
     const { data, error } = await supabase.rpc("create_team", {
       p_name: name,
-      p_color: color,
+      p_color: colors.color,
+      p_color2: colors.color2 || null,
+      p_color3: colors.color3 || null,
       p_sport: sport.sport,
       p_stat_keys: sport.statKeys,
     });
@@ -157,10 +159,7 @@ function CreateTeam() {
             onChange={(e) => setName(e.target.value)}
           />
         </label>
-        <div className="field">
-          <span>Team color</span>
-          <ColorPicker value={color} onChange={setColor} />
-        </div>
+        <TeamColorsPicker value={colors} onChange={setColors} name={name} />
         <StatPicker value={sport} onChange={setSport} />
         {error && (
           <p className="error" role="alert">

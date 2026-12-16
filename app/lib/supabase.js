@@ -86,7 +86,7 @@ export function useMyTeams(userId) {
     }
     const { data } = await supabase
       .from("team_members")
-      .select("role, status, teams(id, name, color, join_code)")
+      .select("role, status, teams(id, name, color, color2, color3, join_code)")
       .eq("user_id", userId)
       .order("created_at");
     setTeams(

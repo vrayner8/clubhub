@@ -9,8 +9,28 @@ export const TEAM_COLORS = [
   "#0891b2", // teal
   "#ca8a04", // gold
   "#be185d", // maroon
-  "#1f2937", // black
+  "#1e3a8a", // navy
+  "#111111", // black
+  "#6b7280", // grey
+  "#ffffff", // white
 ];
+
+/**
+ * CSS variables for a team's colors. Unset second/third colors fall back
+ * so a one-color team looks exactly like before.
+ */
+export function teamVars(team) {
+  const c1 = team?.color || "#2563eb";
+  const c2 = team?.color2 || c1;
+  const c3 = team?.color3 || team?.color2 || c1;
+  return {
+    "--team": c1,
+    "--team-text": textOn(c1),
+    "--team-2": c2,
+    "--team-2-text": textOn(c2),
+    "--team-3": c3,
+  };
+}
 
 /** Black or white text, whichever is easier to read on the given color. */
 export function textOn(hex) {
