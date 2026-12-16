@@ -72,12 +72,24 @@ export default function EventsPage() {
     }
   };
 
-  const remove = async (id) => {
-    if (!confirm("Delete this event, its RSVPs and any game stats?")) return;
-    const { error } = await supabase.from("events").delete().eq("id", id);
+  // scope: "one" = just this event, "later" = this and later events in its series
+  const remove = async (ev, scope) => {
+    let query = supabase.from("events").delete();
+    query =
+      scope === "later" && ev.series_id
+        ? query.eq("series_id", ev.series_id).gte("starts_at", ev.starts_at)
+        : query.eq("id", ev.id);
+    const { error } = await query;
     if (error) return alert(error.message);
-    setEvents((prev) => prev.filter((e) => e.id !== id));
+    load();
   };
+
+  // How many events in the same weekly series come after this one.
+  const laterInSeries = (ev) =>
+    ev.series_id
+      ? (events || []).filter((e) => e.series_id === ev.series_id && e.starts_at > ev.starts_at)
+          .length
+      : 0;
 
   const cutoff = Date.now() - PAST_AFTER_MS;
   const all = events || [];
@@ -88,7 +100,7 @@ export default function EventsPage() {
 
   return (
     <div className="stack-lg">
-      {isOfficer && <NewEvent teamId={team.id} userId={user.id} onCreated={load} />}
+      {isOfficer && <NewEvent onSaved={load} />}
 
       <div className="event-controls">
         <div className="segmented" role="tablist" aria-label="Upcoming or past events">
@@ -139,7 +151,8 @@ export default function EventsPage() {
             stats={gameStats.filter((s) => s.event_id === ev.id)}
             onAnswer={answer}
             onRemove={remove}
-            onResultsSaved={load}
+            onSaved={load}
+            laterCount={laterInSeries(ev)}
             nameOf={nameOf}
           />
         ))
@@ -148,14 +161,30 @@ export default function EventsPage() {
   );
 }
 
-function EventCard({ ev, isPast, rsvps, stats, onAnswer, onRemove, onResultsSaved, nameOf }) {
+function EventCard({ ev, isPast, rsvps, stats, onAnswer, onRemove, onSaved, laterCount, nameOf }) {
   const { user, isOfficer } = useTeam();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(false); // results form
+  const [editingEvent, setEditingEvent] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [showRsvps, setShowRsvps] = useState(!isPast);
   const mine = rsvps.find((r) => r.user_id === user.id)?.status;
   const isGame = ev.event_type === "game";
   const started = new Date(ev.starts_at) <= new Date();
   const hasScore = ev.team_score !== null && ev.opponent_score !== null;
+
+  if (editingEvent) {
+    return (
+      <EventForm
+        ev={ev}
+        laterCount={laterCount}
+        onCancel={() => setEditingEvent(false)}
+        onSaved={() => {
+          setEditingEvent(false);
+          onSaved();
+        }}
+      />
+    );
+  }
 
   return (
     <article className={`card event type-${ev.event_type}`}>
@@ -164,18 +193,49 @@ function EventCard({ ev, isPast, rsvps, stats, onAnswer, onRemove, onResultsSave
           <div className="event-meta">
             <span className={`type-badge type-${ev.event_type}`}>{typeLabel(ev.event_type)}</span>
             <span className="event-date">{formatDateTime(ev.starts_at)}</span>
+            {ev.series_id && (
+              <span className="repeat-badge" title="Repeats weekly">
+                ↻ Weekly
+              </span>
+            )}
           </div>
           <h3>{ev.title}</h3>
         </div>
         <div className="event-head-right">
           {isGame && hasScore && <ScoreBadge us={ev.team_score} them={ev.opponent_score} />}
           {isOfficer && (
-            <button className="link danger small" onClick={() => onRemove(ev.id)}>
-              Delete
-            </button>
+            <>
+              <button className="link small" onClick={() => setEditingEvent(true)}>
+                Edit
+              </button>
+              <button className="link danger small" onClick={() => setConfirmDelete(true)}>
+                Delete
+              </button>
+            </>
           )}
         </div>
       </div>
+      {confirmDelete && (
+        <div className="confirm-bar" role="alert">
+          <span>
+            Delete {ev.series_id && laterCount > 0 ? "which events" : "this event"}? RSVPs
+            {ev.event_type === "game" ? " and game stats" : ""} are deleted too.
+          </span>
+          <div className="button-row">
+            <button className="danger-button small" onClick={() => onRemove(ev, "one")}>
+              {ev.series_id && laterCount > 0 ? "Just this one" : "Delete"}
+            </button>
+            {ev.series_id && laterCount > 0 && (
+              <button className="danger-button small" onClick={() => onRemove(ev, "later")}>
+                This and {laterCount} later
+              </button>
+            )}
+            <button className="secondary small" onClick={() => setConfirmDelete(false)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
       {ev.location && <p className="event-location">📍 {ev.location}</p>}
       {ev.description && <p className="prewrap">{ev.description}</p>}
 
@@ -188,7 +248,7 @@ function EventCard({ ev, isPast, rsvps, stats, onAnswer, onRemove, onResultsSave
               onCancel={() => setEditing(false)}
               onSaved={() => {
                 setEditing(false);
-                onResultsSaved();
+                onSaved();
               }}
             />
           ) : (
@@ -485,36 +545,8 @@ function ResultsForm({ ev, stats, onCancel, onSaved }) {
   );
 }
 
-function NewEvent({ teamId, userId, onCreated }) {
-  const empty = { type: "practice", title: "", startsAt: "", location: "", description: "" };
-  const [form, setForm] = useState(empty);
+function NewEvent({ onSaved }) {
   const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-
-  const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
-
-  const submit = async (e) => {
-    e.preventDefault();
-    setBusy(true);
-    setError("");
-    const { error } = await supabase.from("events").insert({
-      team_id: teamId,
-      created_by: userId,
-      event_type: form.type,
-      title: form.title.trim(),
-      // datetime-local is in the officer's local time; store it as UTC.
-      starts_at: new Date(form.startsAt).toISOString(),
-      location: form.location.trim(),
-      description: form.description.trim(),
-    });
-    setBusy(false);
-    if (error) return setError(error.message);
-    setForm(empty);
-    setOpen(false);
-    onCreated();
-  };
-
   if (!open) {
     return (
       <button className="primary align-start" onClick={() => setOpen(true)}>
@@ -522,6 +554,120 @@ function NewEvent({ teamId, userId, onCreated }) {
       </button>
     );
   }
+  return (
+    <EventForm
+      onCancel={() => setOpen(false)}
+      onSaved={() => {
+        setOpen(false);
+        onSaved();
+      }}
+    />
+  );
+}
+
+// "2027-01-05T18:00" in the browser's local time, for datetime-local inputs.
+function toLocalInput(iso) {
+  const d = new Date(iso);
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
+    d.getHours()
+  )}:${pad(d.getMinutes())}`;
+}
+
+// Same time of day, every 7 days, through the end date (local time, so a
+// 6pm practice stays at 6pm across daylight-saving changes).
+const MAX_WEEKS = 52;
+function weeklyDates(startLocal, untilDate) {
+  const first = new Date(startLocal);
+  const last = new Date(`${untilDate}T23:59:59`);
+  const dates = [];
+  for (let d = new Date(first); d <= last && dates.length < MAX_WEEKS; d.setDate(d.getDate() + 7)) {
+    dates.push(new Date(d));
+  }
+  return dates;
+}
+
+// Create a new event (ev undefined) or edit an existing one.
+function EventForm({ ev, laterCount = 0, onCancel, onSaved }) {
+  const { team, user } = useTeam();
+  const editing = Boolean(ev);
+  const [form, setForm] = useState({
+    type: ev?.event_type ?? "practice",
+    title: ev?.title ?? "",
+    startsAt: ev ? toLocalInput(ev.starts_at) : "",
+    location: ev?.location ?? "",
+    description: ev?.description ?? "",
+  });
+  const [repeat, setRepeat] = useState(false);
+  const [until, setUntil] = useState("");
+  const [wholeSeries, setWholeSeries] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const set = (field) => (e) => setForm({ ...form, [field]: e.target.value });
+
+  // Default the end date to 10 weeks after the first event.
+  const turnOnRepeat = (on) => {
+    setRepeat(on);
+    if (on && !until && form.startsAt) {
+      const d = new Date(form.startsAt);
+      d.setDate(d.getDate() + 7 * 9);
+      setUntil(toLocalInput(d.toISOString()).slice(0, 10));
+    }
+  };
+
+  const occurrences = repeat && form.startsAt && until ? weeklyDates(form.startsAt, until) : [];
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setError("");
+    const fields = {
+      title: form.title.trim(),
+      event_type: form.type,
+      location: form.location.trim(),
+      description: form.description.trim(),
+    };
+
+    setBusy(true);
+    let result;
+    if (editing) {
+      result = await supabase.rpc("update_event", {
+        p_event: ev.id,
+        p_title: fields.title,
+        p_event_type: fields.event_type,
+        // datetime-local is in the officer's local time; store it as UTC.
+        p_starts_at: new Date(form.startsAt).toISOString(),
+        p_location: fields.location,
+        p_description: fields.description,
+        p_whole_series: wholeSeries,
+      });
+    } else if (repeat) {
+      if (occurrences.length < 2) {
+        setBusy(false);
+        return setError("Pick an end date at least a week after the first event.");
+      }
+      const seriesId = crypto.randomUUID();
+      result = await supabase.from("events").insert(
+        occurrences.map((d) => ({
+          ...fields,
+          team_id: team.id,
+          created_by: user.id,
+          series_id: seriesId,
+          starts_at: d.toISOString(),
+        }))
+      );
+    } else {
+      result = await supabase.from("events").insert({
+        ...fields,
+        team_id: team.id,
+        created_by: user.id,
+        starts_at: new Date(form.startsAt).toISOString(),
+      });
+    }
+    setBusy(false);
+    if (result.error) return setError(result.error.message);
+    onSaved();
+  };
 
   const placeholders = {
     practice: "e.g. Tuesday practice",
@@ -531,7 +677,7 @@ function NewEvent({ teamId, userId, onCreated }) {
 
   return (
     <section className="card">
-      <h2>New event</h2>
+      <h2>{editing ? "Edit event" : "New event"}</h2>
       <form onSubmit={submit} className="stack">
         <div className="field">
           <span>Type</span>
@@ -562,7 +708,7 @@ function NewEvent({ teamId, userId, onCreated }) {
         </label>
         <div className="row-2">
           <label className="field">
-            <span>Date and time</span>
+            <span>{repeat ? "First date and time" : "Date and time"}</span>
             <input
               type="datetime-local"
               required
@@ -575,6 +721,43 @@ function NewEvent({ teamId, userId, onCreated }) {
             <input maxLength={200} value={form.location} onChange={set("location")} />
           </label>
         </div>
+
+        {!editing && (
+          <div className="repeat-box">
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={repeat}
+                onChange={(e) => turnOnRepeat(e.target.checked)}
+              />
+              <span>Repeats weekly</span>
+            </label>
+            {repeat && (
+              <div className="repeat-details">
+                <label className="field">
+                  <span>Until</span>
+                  <input
+                    type="date"
+                    required
+                    min={form.startsAt.slice(0, 10) || undefined}
+                    value={until}
+                    onChange={(e) => setUntil(e.target.value)}
+                  />
+                </label>
+                <p className="muted small">
+                  {occurrences.length > 0
+                    ? `Creates ${occurrences.length} events, every ${new Date(
+                        form.startsAt
+                      ).toLocaleDateString(undefined, { weekday: "long" })}${
+                        occurrences.length === MAX_WEEKS ? ` (max ${MAX_WEEKS})` : ""
+                      }. Members RSVP to each week separately.`
+                    : "Pick the first date and an end date."}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
         <label className="field">
           <span>Description</span>
           <textarea
@@ -584,6 +767,21 @@ function NewEvent({ teamId, userId, onCreated }) {
             onChange={set("description")}
           />
         </label>
+
+        {editing && ev.series_id && laterCount > 0 && (
+          <label className="check repeat-box">
+            <input
+              type="checkbox"
+              checked={wholeSeries}
+              onChange={(e) => setWholeSeries(e.target.checked)}
+            />
+            <span>
+              Also update the {laterCount} later {laterCount === 1 ? "event" : "events"} in
+              this weekly series. A time or day change moves them all by the same amount.
+            </span>
+          </label>
+        )}
+
         {error && (
           <p className="error" role="alert">
             {error}
@@ -591,9 +789,9 @@ function NewEvent({ teamId, userId, onCreated }) {
         )}
         <div className="button-row">
           <button className="primary" disabled={busy}>
-            {busy ? "Creating…" : "Create event"}
+            {busy ? "Saving…" : editing ? "Save changes" : "Create event"}
           </button>
-          <button type="button" className="secondary" onClick={() => setOpen(false)}>
+          <button type="button" className="secondary" onClick={onCancel}>
             Cancel
           </button>
         </div>

@@ -25,7 +25,9 @@ export default function StatsPage() {
         .lte("starts_at", new Date().toISOString()),
     ]).then(([{ data: statRows }, { data: gameRows }]) => {
       if (!active) return;
-      setLines(statRows || []);
+      // Only count games (an officer may have changed an event's type later).
+      const gameIds = new Set((gameRows || []).map((g) => g.id));
+      setLines((statRows || []).filter((l) => gameIds.has(l.event_id)));
       setGames(gameRows || []);
     });
     return () => {

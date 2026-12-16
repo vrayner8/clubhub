@@ -1527,3 +1527,53 @@ textarea {
   margin: 0 0 6px auto;
   border: 1px solid currentColor;
 }
+
+/* ── Weekly events & event editing ─────────────────── */
+
+.repeat-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.repeat-box {
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.repeat-details {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.repeat-details .field {
+  width: 180px;
+}
+
+.repeat-details p {
+  margin: 0 0 8px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.check.repeat-box {
+  align-items: flex-start;
+}
+
+.confirm-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 14px;
+}
