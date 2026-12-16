@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import JerseyField from "../components/JerseyField";
 import { supabase, useRequireUser } from "../lib/supabase";
 
 export default function ProfilePage() {
@@ -16,7 +17,7 @@ export default function ProfilePage() {
       const [{ data: profile }, { data: phone }] = await Promise.all([
         supabase
           .from("profiles")
-          .select("first_name, last_name")
+          .select("first_name, last_name, jersey_number")
           .eq("id", user.id)
           .maybeSingle(),
         supabase
@@ -29,6 +30,7 @@ export default function ProfilePage() {
         firstName: profile?.first_name ?? "",
         lastName: profile?.last_name ?? "",
         phone: phone?.phone ?? "",
+        jersey: profile?.jersey_number ?? "",
       });
     })();
   }, [user]);
@@ -43,8 +45,9 @@ export default function ProfilePage() {
     const first_name = form.firstName.trim();
     const last_name = form.lastName.trim();
     const phone = form.phone.trim();
+    const jersey_number = form.jersey.trim() || null;
     const results = await Promise.all([
-      supabase.from("profiles").update({ first_name, last_name }).eq("id", user.id),
+      supabase.from("profiles").update({ first_name, last_name, jersey_number }).eq("id", user.id),
       supabase.from("profile_phones").update({ phone }).eq("user_id", user.id),
       // Keeps the name in the top bar in sync.
       supabase.auth.updateUser({ data: { first_name, last_name, phone } }),
@@ -73,11 +76,14 @@ export default function ProfilePage() {
               <input required maxLength={50} value={form.lastName} onChange={set("lastName")} />
             </label>
           </div>
-          <label className="field">
-            <span>Phone number</span>
-            <input type="tel" required maxLength={25} value={form.phone} onChange={set("phone")} />
-            <small className="muted">Only your teams&apos; officers can see this.</small>
-          </label>
+          <div className="row-jersey">
+            <label className="field">
+              <span>Phone number</span>
+              <input type="tel" required maxLength={25} value={form.phone} onChange={set("phone")} />
+              <small className="muted">Only your teams&apos; officers can see this.</small>
+            </label>
+            <JerseyField value={form.jersey} onChange={(jersey) => setForm({ ...form, jersey })} />
+          </div>
           {error && (
             <p className="error" role="alert">
               {error}

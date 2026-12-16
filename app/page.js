@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import SetupNotice from "./components/SetupNotice";
 import ColorPicker from "./components/ColorPicker";
+import StatPicker from "./components/StatPicker";
 import {
   isConfigured,
   supabase,
@@ -117,16 +118,20 @@ function CreateTeam() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [color, setColor] = useState(TEAM_COLORS[0]);
+  const [sport, setSport] = useState({ sport: "", statKeys: [] });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const submit = async (e) => {
     e.preventDefault();
+    if (!sport.sport) return setError("Choose your team's sport.");
     setBusy(true);
     setError("");
     const { data, error } = await supabase.rpc("create_team", {
       p_name: name,
       p_color: color,
+      p_sport: sport.sport,
+      p_stat_keys: sport.statKeys,
     });
     setBusy(false);
     if (error) return setError(error.message);
@@ -156,6 +161,7 @@ function CreateTeam() {
           <span>Team color</span>
           <ColorPicker value={color} onChange={setColor} />
         </div>
+        <StatPicker value={sport} onChange={setSport} />
         {error && (
           <p className="error" role="alert">
             {error}

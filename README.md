@@ -18,8 +18,12 @@ Built with Next.js, Supabase and Vercel. Made for MIS325.
   president can promote, demote or remove officers.
 - **Chat:** a live feed for the whole team.
 - **Announcements:** officers post, everyone reads.
-- **Events:** officers create events; members RSVP Going / Maybe / Not going,
-  and everyone sees who answered what.
+- **Events:** officers create practices, games and socials; members RSVP
+  Going / Maybe / Not going. Switch between upcoming and past events and
+  filter by type. Officers enter final scores and player stats for games.
+- **Stats:** season totals for every player, sortable by any column. The
+  president picks the sport and which stats to track.
+- **Jersey numbers:** optional at sign-up, shown on the roster and stats.
 - **Dues:** a "Pay Dues" button that opens the officers' payment link.
   Members tap "I've paid", officers are notified and confirm it. Officers see
   who has paid, who is pending and who hasn't paid.
@@ -33,7 +37,9 @@ Built with Next.js, Supabase and Vercel. Made for MIS325.
 
 1. Create a project at [supabase.com](https://supabase.com).
 2. Open **SQL Editor > New query**, paste all of
-   [`supabase/schema.sql`](supabase/schema.sql), and click **Run**.
+   [`supabase/schema.sql`](supabase/schema.sql), and click **Run**. Then do
+   the same for each file in [`supabase/migrations/`](supabase/migrations),
+   in number order.
 3. Go to **Authentication > Sign In / Providers > Email** and turn **off**
    "Confirm email".
 4. Go to **Project Settings > API** (or **Data API**) and copy the project URL

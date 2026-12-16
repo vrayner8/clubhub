@@ -4,13 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTeam } from "../TeamContext";
 import ColorPicker from "../../../components/ColorPicker";
+import StatPicker from "../../../components/StatPicker";
 import { supabase, teamsChanged } from "../../../lib/supabase";
 import { roleLabel } from "../../../lib/format";
 
 // Officers only: join code, join requests, phone numbers and member management.
 export default function RosterPage() {
   const ctx = useTeam();
-  const { team, user, isOfficer, isCreator, members, pending, nameOf, reload } = ctx;
+  const { team, user, isOfficer, isCreator, members, pending, nameOf, jerseyOf, reload } = ctx;
   const [phones, setPhones] = useState({});
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -140,6 +141,9 @@ export default function RosterPage() {
               <li key={m.user_id} className="person">
                 <div>
                   <strong>
+                    {jerseyOf(m.user_id) && (
+                      <span className="jersey">#{jerseyOf(m.user_id)}</span>
+                    )}
                     {nameOf(m.user_id)}
                     {isMe && " (you)"}
                   </strong>
@@ -212,6 +216,10 @@ function TeamSettings() {
   const { team, setTeam } = useTeam();
   const [name, setName] = useState(team.name);
   const [color, setColor] = useState(team.color);
+  const [sport, setSport] = useState({
+    sport: team.sport || "",
+    statKeys: team.stat_keys || [],
+  });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -221,6 +229,15 @@ function TeamSettings() {
     setBusy(true);
     setError("");
     setMessage("");
+    const { error: sportError } = await supabase.rpc("set_team_sport", {
+      p_team: team.id,
+      p_sport: sport.sport,
+      p_stat_keys: sport.statKeys,
+    });
+    if (sportError) {
+      setBusy(false);
+      return setError(sportError.message);
+    }
     const { data, error } = await supabase
       .from("teams")
       .update({ name: name.trim(), color })
@@ -258,6 +275,11 @@ function TeamSettings() {
           <span>Team color</span>
           <ColorPicker value={color} onChange={setColor} />
         </div>
+        <StatPicker value={sport} onChange={setSport} />
+        <p className="muted small">
+          Removing a stat only hides it. Stats already entered are kept and
+          come back if you turn it on again.
+        </p>
         {error && (
           <p className="error" role="alert">
             {error}

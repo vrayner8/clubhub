@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import SetupNotice from "../components/SetupNotice";
+import JerseyField from "../components/JerseyField";
 import { isConfigured, supabase, useUser } from "../lib/supabase";
 
 export default function LoginPage() {
@@ -32,6 +33,7 @@ function LoginForm() {
     firstName: "",
     lastName: "",
     phone: "",
+    jersey: "",
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -59,6 +61,7 @@ function LoginForm() {
               first_name: form.firstName.trim(),
               last_name: form.lastName.trim(),
               phone: form.phone.trim(),
+              jersey_number: form.jersey.trim() || null,
             },
           },
         });
@@ -128,21 +131,27 @@ function LoginForm() {
                     />
                   </label>
                 </div>
-                <label className="field">
-                  <span>Phone number</span>
-                  <input
-                    type="tel"
-                    autoComplete="tel"
-                    required
-                    maxLength={25}
-                    placeholder="(512) 555-0123"
-                    value={form.phone}
-                    onChange={set("phone")}
+                <div className="row-jersey">
+                  <label className="field">
+                    <span>Phone number</span>
+                    <input
+                      type="tel"
+                      autoComplete="tel"
+                      required
+                      maxLength={25}
+                      placeholder="(512) 555-0123"
+                      value={form.phone}
+                      onChange={set("phone")}
+                    />
+                    <small className="muted">
+                      Only your team&apos;s officers can see this.
+                    </small>
+                  </label>
+                  <JerseyField
+                    value={form.jersey}
+                    onChange={(jersey) => setForm({ ...form, jersey })}
                   />
-                  <small className="muted">
-                    Only your team&apos;s officers can see this.
-                  </small>
-                </label>
+                </div>
               </>
             )}
             <label className="field">

@@ -42,7 +42,7 @@ export default function TeamLayout({ children }) {
     }
     const { data: memberRows } = await supabase
       .from("team_members")
-      .select("user_id, role, status, created_at, profiles(first_name, last_name)")
+      .select("user_id, role, status, created_at, profiles(first_name, last_name, jersey_number)")
       .eq("team_id", id)
       .order("created_at");
     setRows(memberRows || []);
@@ -57,6 +57,7 @@ export default function TeamLayout({ children }) {
     const members = rows.filter((r) => r.status === "approved");
     const pending = rows.filter((r) => r.status === "pending");
     const names = new Map(rows.map((r) => [r.user_id, fullName(r.profiles)]));
+    const jerseys = new Map(rows.map((r) => [r.user_id, r.profiles?.jersey_number ?? null]));
     return {
       team,
       user,
@@ -66,6 +67,7 @@ export default function TeamLayout({ children }) {
       members,
       pending,
       nameOf: (uid) => names.get(uid) ?? "Former member",
+      jerseyOf: (uid) => jerseys.get(uid) ?? null,
       reload: load,
       setTeam,
     };
@@ -134,6 +136,7 @@ export default function TeamLayout({ children }) {
     [base, "Chat"],
     [`${base}/announcements`, "Announcements"],
     [`${base}/events`, "Events"],
+    [`${base}/stats`, "Stats"],
     [`${base}/dues`, "Dues"],
   ];
   if (value.isOfficer) tabs.push([`${base}/roster`, "Roster"]);
